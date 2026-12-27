@@ -114,6 +114,18 @@ for (const build of Object.keys(builds)) {
 		await tab.mouse.up();
 		assert.equal((await state()).bearing, 135);
 
+		// bringing it to the front, which moves the element in the page, keeps the focus and the handle
+		const front = await tab.evaluate(() => {
+			const other = new Footprint([52.4573, 13.3633], {width: 4, depth: 4}).addTo(map), path = stage.getElement();
+			path.blur();
+			path.addEventListener('focus', () => stage.bringToFront(), {once: true});
+			path.focus();
+			const result = [document.activeElement === path, path.parentNode.lastChild === path, document.querySelectorAll('.leaflet-footprint-handle').length];
+			other.remove();
+			return result;
+		});
+		assert.deepEqual(front, [true, true, 1]);
+
 		// a click on the map takes the focus and the handle away
 		await tab.mouse.click(20, 620);
 		now = await state();
