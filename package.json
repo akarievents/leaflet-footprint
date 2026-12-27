@@ -1,0 +1,33 @@
+{
+  "name": "leaflet-footprint",
+  "version": "1.0.0",
+  "description": "Rectangles with a real size in metres that you can move and rotate on a Leaflet map: stages, tents, containers, market stalls.",
+  "keywords": ["leaflet", "leaflet-plugin", "map", "site plan", "rotate", "drag", "to scale", "geojson"],
+  "homepage": "https://akarievents.github.io/leaflet-footprint/",
+  "repository": "github:akarievents/leaflet-footprint",
+  "author": "Akari Events (https://www.akari-events.de/en/)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./leaflet-footprint.d.ts",
+      "default": "./leaflet-footprint.js"
+    },
+    "./leaflet-footprint-global.js": "./leaflet-footprint-global.js"
+  },
+  "types": "./leaflet-footprint.d.ts",
+  "files": ["leaflet-footprint.js", "leaflet-footprint.d.ts", "leaflet-footprint-global.js"],
+  "sideEffects": ["./leaflet-footprint-global.js"],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && node test/test.mjs"
+  },
+  "peerDependencies": {
+    "leaflet": "^1.9.0 || ^2.0.0-beta.1"
+  },
+  "devDependencies": {
+    "leaflet": "2.0.0-beta.6",
+    "leaflet-v1": "npm:leaflet@^1.9.4",
+    "playwright": "^1.50.0"
+  }
+}
