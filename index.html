@@ -11,10 +11,9 @@ const v1 = new URLSearchParams(location.search).get('leaflet') === '1',
 version = v1 ? '1.9.4' : '2.0.0-beta.6',
 dist = `https://cdn.jsdelivr.net/npm/leaflet@${version}/dist/`,
 imports = {'leaflet': dist + (v1 ? 'leaflet-src.esm.js' : 'leaflet.js'), 'leaflet-footprint': './leaflet-footprint.js'};
-document.head.append(
-	Object.assign(document.createElement('link'), {rel: 'stylesheet', href: `${dist}leaflet.css`}),
-	Object.assign(document.createElement('script'), {type: 'importmap', textContent: JSON.stringify({imports})})
-);
+const css = Object.assign(document.createElement('link'), {rel: 'stylesheet', href: `${dist}leaflet.css`}),
+styled = new Promise(resolve => { css.onload = css.onerror = resolve; });
+document.head.append(css, Object.assign(document.createElement('script'), {type: 'importmap', textContent: JSON.stringify({imports})}));
 </script>
 <style>
 :root { --ink: #17191b; --soft: #54585c; --line: #cfcec8; --paper: #f5f4f0; --mark: #ffd21f; --link: #0a6b3d; }
@@ -119,6 +118,7 @@ import * as L from 'leaflet';
 import {Footprint} from 'leaflet-footprint';
 
 const $ = id => document.getElementById(id), form = $('edit');
+await styled; // Leaflet measures labels while it adds them
 
 $('version').textContent = `Leaflet ${version}`;
 Object.assign($('other'), v1 ? {href: './', textContent: 'switch to 2.0'} : {href: '?leaflet=1', textContent: 'switch to 1.9'});
@@ -132,7 +132,7 @@ const aerial = new WMS('https://gdi.berlin.de/services/wms/truedop_2024', {
 const streets = new L.TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 	maxNativeZoom: 19, maxZoom: 22, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 });
-const map = new L.Map('map', {center: [52.51657, 13.39391], zoom: 19.5, zoomSnap: 0.5, layers: [aerial]});
+const map = new L.Map('map', {center: [52.51657, 13.39391], zoom: 19, zoomSnap: v1 ? 1 : 0.5, layers: [aerial]});
 new Layers({'Aerial photo': aerial, 'Street map': streets}, null, {collapsed: false}).addTo(map);
 new Scale({imperial: false}).addTo(map);
 map.on('zoomend', () => map.getContainer().classList.toggle('far', map.getZoom() < 18.5));

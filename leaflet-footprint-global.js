@@ -61,6 +61,14 @@ class Footprint extends Polygon {
 		return this;
 	}
 
+	bringToFront() {
+		return this._keepFocus(() => super.bringToFront());
+	}
+
+	bringToBack() {
+		return this._keepFocus(() => super.bringToBack());
+	}
+
 	// 8 decimals are about a millimetre, the 6 of other layers would be 10 cm
 	toGeoJSON(precision = 8) {
 		const {name, width, depth} = this.options,
@@ -122,6 +130,14 @@ class Footprint extends Polygon {
 			this._handle.setLatLng(this._at(0, 1));
 			this._knob.style.transform = `rotate(${this._bearing}deg)`;
 		}
+	}
+
+	// an element that moves within the page loses the focus
+	_keepFocus(move) {
+		const path = this.getElement(), focused = path?.getRootNode().activeElement === path;
+		move();
+		if (path && focused) { path.focus({preventScroll: true}); }
+		return this;
 	}
 
 	_updateLabel() {
